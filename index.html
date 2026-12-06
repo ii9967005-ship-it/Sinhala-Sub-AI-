@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sinhala Sub AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #090b12;
+    color: white;
+}
+
+header {
+    padding: 22px;
+    text-align: center;
+    background: #121725;
+    border-bottom: 2px solid #e63946;
+}
+
+header h1 {
+    color: #ff4757;
+    margin: 0;
+    font-size: 29px;
+}
+
+header p {
+    color: #aaa;
+}
+
+.container {
+    max-width: 700px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.card {
+    background: #151b29;
+    padding: 25px;
+    border-radius: 15px;
+    border: 1px solid #293247;
+}
+
+h2 {
+    text-align: center;
+}
+
+label {
+    display: block;
+    margin: 18px 0 8px;
+    color: #ddd;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 13px;
+    border-radius: 8px;
+    border: 1px solid #39445c;
+    background: #0c111d;
+    color: white;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 15px;
+    background: #e63946;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ff4757;
+}
+
+.subtitle {
+    background: #0c111d;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 8px;
+}
+
+.subtitle small {
+    color: #ff6875;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🎬 Sinhala Sub AI</h1>
+    <p>AI Subtitle Translator</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h2>🇱🇰 Subtitle Translator</h2>
+
+<p style="text-align:center;color:#aaa">
+Translate subtitles into natural Sinhala.
+</p>
+
+<label>Choose Subtitle File (.srt)</label>
+<input type="file" id="file" accept=".srt">
+
+<label>Source Language</label>
+<select id="language">
+<option>Auto Detect</option>
+<option>English</option>
+<option>Japanese</option>
+<option>Korean</option>
+<option>Chinese</option>
+<option>French</option>
+<option>Spanish</option>
+<option>Other</option>
+</select>
+
+<label>Translation Style</label>
+<select id="style">
+<option>Natural Spoken Sinhala</option>
+<option>Anime Sinhala</option>
+<option>Formal Sinhala</option>
+</select>
+
+<button onclick="loadFile()">Upload Subtitle</button>
+
+<div id="result"></div>
+
+<button id="download" onclick="downloadSRT()" style="display:none">
+📥 Download SRT
+</button>
+
+</div>
+</div>
+
+<footer>
+Sinhala Sub AI © 2026
+</footer>
+
+<script>
+let subtitles = [];
+
+function loadFile() {
+    const file = document.getElementById("file").files[0];
+
+    if (!file) {
+        alert("Please select an SRT file!");
+        return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+        alert("Please select a file smaller than 5MB.");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+        const content = e.target.result.replace(/^\uFEFF/, "");
+
+        subtitles = content.trim().split(/\r?\n\r?\n/).map(block => {
+            const lines = block.split(/\r?\n/);
+
+            if (lines.length < 3 || !lines[1].includes("-->")) {
+                return null;
+            }
+
+            return {
+                number: lines[0],
+                time: lines[1],
+                text: lines.slice(2).join("\n")
+            };
+        }).filter(Boolean);
+
+        if (!subtitles.length) {
+            alert("Invalid SRT file. Please check the file.");
+            return;
+        }
+
+        showSubtitles();
+    };
+
+    reader.onerror = function() {
+        alert("Could not read this file.");
+    };
+
+    reader.readAsText(file);
+}
+
+function showSubtitles() {
+    const result = document.getElementById("result");
+
+    result.innerHTML = `
+        <h3>📝 Subtitle Editor</h3>
+        <p style="color:#aaa">${subtitles.length} subtitles loaded.</p>
+        <p style="color:#ff6875">
+        Translation service will be connected in the next step.
+        You can edit subtitle text below.
+        </p>
+    `;
+
+    subtitles.forEach((sub, index) => {
+        const div = document.createElement("div");
+        div.className = "subtitle";
+
+        const small = document.createElement("small");
+        small.textContent = sub.number + " | " + sub.time;
+
+        const textarea = document.createElement("textarea");
+        textarea.value = sub.text;
+        textarea.rows = 3;
+
+        textarea.addEventListener("input", () => {
+            subtitles[index].text = textarea.value;
+        });
+
+        div.appendChild(small);
+        div.appendChild(textarea);
+        result.appendChild(div);
+    });
+
+    document.getElementById("download").style.display = "block";
+}
+
+function downloadSRT() {
+    if (!subtitles.length) return;
+
+    const content = subtitles.map(sub =>
+        `${sub.number}\r\n${sub.time}\r\n${sub.text}`
+    ).join("\r\n\r\n");
+
+    const blob = new Blob(["\uFEFF" + content], {
+        type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "Sinhala_Subtitles.srt";
+    a.click();
+
+    URL.revokeObjectURL(url);
+}
+</script>
+
+</body>
+</html>
