@@ -3,74 +3,224 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sinhala Sub AI</title>
+
+<title>ANISUB | Anime Sinhala Universe</title>
+<meta name="theme-color" content="#090714">
 
 <style>
-* { box-sizing:border-box; }
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+:root {
+    --bg:#090714;
+    --card:#141126;
+    --purple:#9b5cff;
+    --blue:#4d9fff;
+    --text:#ffffff;
+    --muted:#aaa5bd;
+}
 
 body {
-    margin:0;
     font-family:Arial,sans-serif;
-    background:#090b12;
+    background:var(--bg);
     color:white;
+    overflow-x:hidden;
+}
+
+body::before {
+    content:"";
+    position:fixed;
+    width:400px;
+    height:400px;
+    background:#702cff;
+    filter:blur(160px);
+    opacity:.16;
+    top:-150px;
+    left:-100px;
+    z-index:-1;
+    animation:float 9s infinite alternate;
+}
+
+body::after {
+    content:"";
+    position:fixed;
+    width:350px;
+    height:350px;
+    background:#087bff;
+    filter:blur(150px);
+    opacity:.12;
+    bottom:-100px;
+    right:-100px;
+    z-index:-1;
+    animation:float 11s infinite alternate-reverse;
+}
+
+@keyframes float {
+    from {transform:translate(0,0);}
+    to {transform:translate(80px,60px);}
+}
+
+@keyframes appear {
+    from {opacity:0;transform:translateY(20px);}
+    to {opacity:1;transform:translateY(0);}
 }
 
 header {
-    padding:22px;
+    padding:22px 15px;
     text-align:center;
-    background:#121725;
-    border-bottom:2px solid #e63946;
+    background:rgba(15,12,29,.85);
+    border-bottom:1px solid rgba(155,92,255,.25);
+    backdrop-filter:blur(15px);
 }
 
-header h1 {
-    color:#ff4757;
-    margin:0;
-    font-size:29px;
+.logo {
+    font-size:34px;
+    font-weight:900;
+    letter-spacing:4px;
+    background:linear-gradient(90deg,#b77aff,#58b5ff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
 }
 
-header p { color:#aaa; }
+.logo span {
+    color:white;
+}
+
+header p {
+    color:var(--muted);
+    font-size:12px;
+    letter-spacing:3px;
+    margin-top:7px;
+}
+
+nav {
+    display:flex;
+    justify-content:center;
+    gap:12px;
+    padding:15px;
+    flex-wrap:wrap;
+}
+
+nav a {
+    color:#c9c2df;
+    text-decoration:none;
+    padding:10px 16px;
+    border-radius:20px;
+    font-size:13px;
+    transition:.3s;
+}
+
+nav a:hover {
+    background:#33204f;
+    color:white;
+}
+
+.hero {
+    text-align:center;
+    padding:45px 15px 30px;
+    animation:appear 1s ease;
+}
+
+.hero h1 {
+    font-size:32px;
+    line-height:1.4;
+    margin-bottom:12px;
+}
+
+.hero h1 span {
+    background:linear-gradient(90deg,#b77aff,#55baff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.hero p {
+    color:var(--muted);
+    font-size:14px;
+    line-height:1.8;
+}
 
 .container {
-    max-width:700px;
-    margin:35px auto;
-    padding:20px;
+    max-width:750px;
+    margin:20px auto;
+    padding:15px;
 }
 
 .card {
-    background:#151b29;
-    padding:25px;
-    border-radius:15px;
-    border:1px solid #293247;
+    background:rgba(20,17,38,.91);
+    border:1px solid rgba(155,92,255,.22);
+    border-radius:20px;
+    padding:24px;
+    box-shadow:0 10px 50px rgba(0,0,0,.3);
+    margin-bottom:25px;
+    animation:appear .7s ease;
 }
 
-h2 { text-align:center; }
+.card h2 {
+    text-align:center;
+    font-size:23px;
+    margin-bottom:12px;
+}
+
+.description {
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+    margin-bottom:20px;
+}
 
 label {
     display:block;
-    margin:18px 0 8px;
-    color:#ddd;
+    margin:19px 0 9px;
+    color:#d9d3ec;
+    font-size:14px;
 }
 
 input,select,textarea {
     width:100%;
-    padding:13px;
-    border-radius:8px;
-    border:1px solid #39445c;
-    background:#0c111d;
+    padding:14px;
+    border-radius:11px;
+    border:1px solid #39304f;
+    background:#0b0917;
     color:white;
+    font-size:14px;
+    outline:none;
+    transition:.3s;
+}
+
+input:focus,select:focus,textarea:focus {
+    border-color:var(--purple);
+    box-shadow:0 0 12px rgba(155,92,255,.2);
 }
 
 button {
     width:100%;
-    padding:14px;
+    padding:15px;
     margin-top:15px;
-    background:#e63946;
     border:none;
-    border-radius:8px;
+    border-radius:11px;
     color:white;
-    font-size:16px;
+    font-size:15px;
     font-weight:bold;
     cursor:pointer;
+    background:linear-gradient(110deg,#8145dc,#397fe9);
+    box-shadow:0 5px 20px rgba(110,75,230,.2);
+    transition:transform .2s,box-shadow .2s;
+}
+
+button:active {
+    transform:scale(.96);
+    box-shadow:0 0 25px rgba(155,92,255,.5);
+}
+
+button:hover {
+    filter:brightness(1.15);
+    box-shadow:0 5px 25px rgba(110,75,230,.4);
 }
 
 button:disabled {
@@ -78,29 +228,95 @@ button:disabled {
     cursor:not-allowed;
 }
 
-.subtitle {
-    background:#0c111d;
-    padding:12px;
-    margin-top:12px;
-    border-radius:8px;
+#status {
+    display:none;
+    padding:14px;
+    margin-top:15px;
+    text-align:center;
+    border-radius:10px;
+    background:#0b0917;
+    color:#cbbaff;
+    font-size:13px;
+    line-height:1.6;
 }
 
-.subtitle small { color:#ff6875; }
+.subtitle {
+    background:#0c0a18;
+    padding:14px;
+    margin-top:13px;
+    border-radius:12px;
+    border:1px solid #29213d;
+}
 
-#status {
-    margin-top:15px;
-    padding:12px;
-    border-radius:8px;
-    background:#0c111d;
+.subtitle small {
+    display:block;
+    color:#a77aff;
+    margin-bottom:10px;
+    font-size:12px;
+}
+
+.subtitle textarea {
+    line-height:1.7;
+}
+
+.community h2 {
+    background:linear-gradient(90deg,#bd8aff,#57baff);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.comment {
+    background:#0d0a19;
+    border:1px solid #29213d;
+    padding:15px;
+    border-radius:12px;
+    margin-top:12px;
+    animation:appear .4s ease;
+}
+
+.comment strong {
+    color:#b88aff;
+    font-size:13px;
+}
+
+.comment p {
     color:#ddd;
+    margin-top:8px;
+    font-size:14px;
+    line-height:1.6;
+    overflow-wrap:anywhere;
+}
+
+.comment small {
+    display:block;
+    color:#777;
+    margin-top:10px;
+    font-size:11px;
+}
+
+.empty {
     text-align:center;
-    display:none;
+    color:#777;
+    padding:20px;
+    font-size:13px;
 }
 
 footer {
     text-align:center;
-    padding:25px;
+    padding:35px 15px;
     color:#777;
+    font-size:12px;
+    border-top:1px solid #252035;
+    margin-top:40px;
+}
+
+@media(max-width:600px) {
+    .hero h1 {font-size:26px;}
+    .logo {font-size:29px;}
+    .card {padding:18px;}
+    nav {gap:5px;}
+    nav a {font-size:12px;padding:9px 12px;}
 }
 </style>
 </head>
@@ -108,59 +324,102 @@ footer {
 <body>
 
 <header>
-<h1>🎬 Sinhala Sub AI</h1>
-<p>AI Powered Subtitle Translator</p>
+    <div class="logo">ANI<span>SUB</span></div>
+    <p>ANIME SINHALA UNIVERSE</p>
 </header>
 
+<nav>
+    <a href="#home">Home</a>
+    <a href="#translator">Translator</a>
+    <a href="#community">Community</a>
+</nav>
+
+<section class="hero" id="home">
+    <h1>Welcome to <span>ANISUB</span></h1>
+    <p>
+        Your Anime World. Your Sinhala Language.<br>
+        Experience Anime in a New Way.
+    </p>
+</section>
+
 <div class="container">
-<div class="card">
 
-<h2>🇱🇰 Subtitle Translator</h2>
+<section class="card" id="translator">
 
-<p style="text-align:center;color:#aaa">
-Translate subtitles into natural Sinhala.
-</p>
+    <h2>Subtitle Translator</h2>
 
-<label>Choose Subtitle File (.srt)</label>
-<input type="file" id="file" accept=".srt">
+    <p class="description">
+        Translate your favourite anime subtitles
+        into natural spoken Sinhala.
+    </p>
 
-<label>Source Language</label>
-<select id="language">
-<option>Auto Detect</option>
-<option>English</option>
-<option>Japanese</option>
-<option>Korean</option>
-<option>Chinese</option>
-<option>French</option>
-<option>Spanish</option>
-</select>
+    <label>Choose Subtitle File (.srt)</label>
+    <input type="file" id="file" accept=".srt">
 
-<label>Translation Style</label>
-<select id="style">
-<option>Natural Spoken Sinhala</option>
-<option>Anime Sinhala</option>
-<option>Formal Sinhala</option>
-</select>
+    <label>Source Language</label>
+    <select id="language">
+        <option>Auto Detect</option>
+        <option>English</option>
+        <option>Japanese</option>
+        <option>Korean</option>
+        <option>Chinese</option>
+        <option>French</option>
+        <option>Spanish</option>
+    </select>
 
-<button onclick="loadFile()">📂 Upload Subtitle</button>
+    <label>Translation Style</label>
+    <select id="style">
+        <option>Natural Spoken Sinhala</option>
+        <option>Anime Sinhala</option>
+        <option>Formal Sinhala</option>
+    </select>
 
-<div id="status"></div>
+    <button onclick="loadFile()">Upload Subtitle</button>
 
-<button id="translate" onclick="translateSubs()" style="display:none">
-🤖 Translate to Sinhala
-</button>
+    <div id="status"></div>
 
-<div id="result"></div>
+    <button id="translate" onclick="translateSubs()" style="display:none">
+        Translate to Sinhala
+    </button>
 
-<button id="download" onclick="downloadSRT()" style="display:none">
-📥 Download Sinhala SRT
-</button>
+    <div id="result"></div>
 
-</div>
+    <button id="download" onclick="downloadSRT()" style="display:none">
+        ↓ Download Sinhala SRT
+    </button>
+
+</section>
+
+<section class="card community" id="community">
+
+    <h2>ANISUB Community</h2>
+
+    <p class="description">
+        Meet Anime Fans. Share Your Thoughts.
+        Talk About Your Favourite Anime.
+    </p>
+
+    <label>Your Name</label>
+    <input type="text" id="username" maxlength="25"
+           placeholder="Enter your name">
+
+    <label>Your Comment</label>
+    <textarea id="commentText" rows="4" maxlength="500"
+              placeholder="Share your thoughts about anime..."></textarea>
+
+    <button onclick="addComment()">Post Comment</button>
+
+    <div id="comments">
+        <div class="empty">No comments yet. Be the first!</div>
+    </div>
+
+</section>
 </div>
 
 <footer>
-Sinhala Sub AI © 2026
+    <div class="logo" style="font-size:23px">ANISUB</div>
+    <p style="margin-top:10px">Anime Sinhala Universe</p>
+    <p style="margin-top:15px">© 2026 ANISUB. All Rights Reserved.</p>
 </footer>
 
 <script>
@@ -236,7 +495,7 @@ function showSubtitles() {
 
     const result = document.getElementById("result");
 
-    result.innerHTML = "<h3>📝 Subtitle Editor</h3>";
+    result.innerHTML = "<h3 style='margin-top:25px'>Subtitle Editor</h3>";
 
     subtitles.forEach((sub,index) => {
 
@@ -269,7 +528,6 @@ async function translateSubs() {
     if (!subtitles.length) return;
 
     const button = document.getElementById("translate");
-
     button.disabled = true;
 
     const language = document.getElementById("language").value;
@@ -283,8 +541,7 @@ async function translateSubs() {
 
         subtitles.forEach((sub,index) => {
 
-            const block =
-                `${sub.number}\n${sub.time}\n${sub.text}`;
+            const block = `${sub.number}\n${sub.time}\n${sub.text}`;
 
             if (current.length >= 8 || size + block.length > 9000) {
                 chunks.push(current);
@@ -292,7 +549,7 @@ async function translateSubs() {
                 size = 0;
             }
 
-            current.push({ ...sub, index });
+            current.push({...sub,index});
             size += block.length;
 
         });
@@ -301,9 +558,7 @@ async function translateSubs() {
 
         for (let i = 0; i < chunks.length; i++) {
 
-            message(
-                `🤖 Translating ${i+1} / ${chunks.length}...`
-            );
+            message(`Translating ${i+1} / ${chunks.length}...`);
 
             const srt = chunks[i].map(sub =>
                 `${sub.number}\n${sub.time}\n${sub.text}`
@@ -323,7 +578,9 @@ async function translateSubs() {
 Translation style: ${style}.
 Translate into natural Sri Lankan Sinhala.
 Preserve all subtitle numbers and timestamps exactly.
-Return only the translated SRT.\n\n${srt}`
+Return only the translated SRT.
+
+${srt}`
                 })
 
             });
@@ -347,9 +604,7 @@ Return only the translated SRT.\n\n${srt}`
                 .split(/\r?\n\s*\r?\n/);
 
             if (blocks.length !== chunks[i].length) {
-                throw new Error(
-                    "AI returned an unexpected subtitle format. Please retry."
-                );
+                throw new Error("Unexpected subtitle format.");
             }
 
             blocks.forEach((block,j) => {
@@ -375,18 +630,17 @@ Return only the translated SRT.\n\n${srt}`
 
         }
 
-        message("✅ Sinhala translation completed!");
+        message("Sinhala translation completed successfully!");
 
     } catch(error) {
 
-        message("❌ Error: " + error.message);
+        message("Error: " + error.message);
 
     } finally {
 
         button.disabled = false;
 
     }
-
 }
 
 function downloadSRT() {
@@ -406,13 +660,89 @@ function downloadSRT() {
     const a = document.createElement("a");
 
     a.href = url;
-    a.download = "Sinhala_Subtitles.srt";
+    a.download = "ANISUB_Sinhala_Subtitles.srt";
 
+    document.body.appendChild(a);
     a.click();
+    a.remove();
 
-    URL.revokeObjectURL(url);
-
+    setTimeout(() => URL.revokeObjectURL(url),1000);
 }
+
+
+// COMMUNITY COMMENTS
+// These comments are stored locally in this browser.
+
+function addComment() {
+
+    const name = document.getElementById("username").value.trim();
+    const text = document.getElementById("commentText").value.trim();
+
+    if (!name || !text) {
+        alert("Please enter your name and comment.");
+        return;
+    }
+
+    const comments = JSON.parse(
+        localStorage.getItem("anisub_comments") || "[]"
+    );
+
+    comments.unshift({
+        name:name,
+        text:text,
+        date:new Date().toLocaleString()
+    });
+
+    localStorage.setItem(
+        "anisub_comments",
+        JSON.stringify(comments.slice(0,100))
+    );
+
+    document.getElementById("commentText").value = "";
+
+    renderComments();
+}
+
+function renderComments() {
+
+    const container = document.getElementById("comments");
+
+    const comments = JSON.parse(
+        localStorage.getItem("anisub_comments") || "[]"
+    );
+
+    container.innerHTML = "";
+
+    if (!comments.length) {
+        container.innerHTML =
+            '<div class="empty">No comments yet. Be the first!</div>';
+        return;
+    }
+
+    comments.forEach(comment => {
+
+        const div = document.createElement("div");
+        div.className = "comment";
+
+        const name = document.createElement("strong");
+        name.textContent = comment.name;
+
+        const text = document.createElement("p");
+        text.textContent = comment.text;
+
+        const date = document.createElement("small");
+        date.textContent = comment.date;
+
+        div.appendChild(name);
+        div.appendChild(text);
+        div.appendChild(date);
+
+        container.appendChild(div);
+
+    });
+}
+
+renderComments();
 
 </script>
 
