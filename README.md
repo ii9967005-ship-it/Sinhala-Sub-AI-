@@ -1,2 +1,3 @@
-# Sinhala-Sub-AI-
-AI-powered subtitle translator that translates subtitles from any language into natural, conversational Sinhala. Supports SRT file uploads, subtitle editing, and SRT downloads.
+#ANISUB – Anime Sinhala Universe 💜
+
+Premium AI-powered anime subtitle translator that converts subtitles into natural, conversational Sinhala. Features SRT uploads, AI translation, subtitle editing, SRT downloads, animated premium UI, and an anime fans community.
