@@ -6,98 +6,101 @@
 <title>Sinhala Sub AI</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing:border-box; }
 
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #090b12;
-    color: white;
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#090b12;
+    color:white;
 }
 
 header {
-    padding: 22px;
-    text-align: center;
-    background: #121725;
-    border-bottom: 2px solid #e63946;
+    padding:22px;
+    text-align:center;
+    background:#121725;
+    border-bottom:2px solid #e63946;
 }
 
 header h1 {
-    color: #ff4757;
-    margin: 0;
-    font-size: 29px;
+    color:#ff4757;
+    margin:0;
+    font-size:29px;
 }
 
-header p {
-    color: #aaa;
-}
+header p { color:#aaa; }
 
 .container {
-    max-width: 700px;
-    margin: 35px auto;
-    padding: 20px;
+    max-width:700px;
+    margin:35px auto;
+    padding:20px;
 }
 
 .card {
-    background: #151b29;
-    padding: 25px;
-    border-radius: 15px;
-    border: 1px solid #293247;
+    background:#151b29;
+    padding:25px;
+    border-radius:15px;
+    border:1px solid #293247;
 }
 
-h2 {
-    text-align: center;
-}
+h2 { text-align:center; }
 
 label {
-    display: block;
-    margin: 18px 0 8px;
-    color: #ddd;
+    display:block;
+    margin:18px 0 8px;
+    color:#ddd;
 }
 
-input, select, textarea {
-    width: 100%;
-    padding: 13px;
-    border-radius: 8px;
-    border: 1px solid #39445c;
-    background: #0c111d;
-    color: white;
+input,select,textarea {
+    width:100%;
+    padding:13px;
+    border-radius:8px;
+    border:1px solid #39445c;
+    background:#0c111d;
+    color:white;
 }
 
 button {
-    width: 100%;
-    padding: 14px;
-    margin-top: 15px;
-    background: #e63946;
-    border: none;
-    border-radius: 8px;
-    color: white;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+    width:100%;
+    padding:14px;
+    margin-top:15px;
+    background:#e63946;
+    border:none;
+    border-radius:8px;
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
 }
 
-button:hover {
-    background: #ff4757;
+button:disabled {
+    opacity:.5;
+    cursor:not-allowed;
 }
 
 .subtitle {
-    background: #0c111d;
-    padding: 12px;
-    margin-top: 12px;
-    border-radius: 8px;
+    background:#0c111d;
+    padding:12px;
+    margin-top:12px;
+    border-radius:8px;
 }
 
-.subtitle small {
-    color: #ff6875;
+.subtitle small { color:#ff6875; }
+
+#status {
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+    background:#0c111d;
+    color:#ddd;
+    text-align:center;
+    display:none;
 }
 
 footer {
-    text-align: center;
-    padding: 25px;
-    color: #777;
+    text-align:center;
+    padding:25px;
+    color:#777;
 }
 </style>
 </head>
@@ -105,8 +108,8 @@ footer {
 <body>
 
 <header>
-    <h1>🎬 Sinhala Sub AI</h1>
-    <p>AI Subtitle Translator</p>
+<h1>🎬 Sinhala Sub AI</h1>
+<p>AI Powered Subtitle Translator</p>
 </header>
 
 <div class="container">
@@ -130,7 +133,6 @@ Translate subtitles into natural Sinhala.
 <option>Chinese</option>
 <option>French</option>
 <option>Spanish</option>
-<option>Other</option>
 </select>
 
 <label>Translation Style</label>
@@ -140,12 +142,18 @@ Translate subtitles into natural Sinhala.
 <option>Formal Sinhala</option>
 </select>
 
-<button onclick="loadFile()">Upload Subtitle</button>
+<button onclick="loadFile()">📂 Upload Subtitle</button>
+
+<div id="status"></div>
+
+<button id="translate" onclick="translateSubs()" style="display:none">
+🤖 Translate to Sinhala
+</button>
 
 <div id="result"></div>
 
 <button id="download" onclick="downloadSRT()" style="display:none">
-📥 Download SRT
+📥 Download Sinhala SRT
 </button>
 
 </div>
@@ -156,9 +164,20 @@ Sinhala Sub AI © 2026
 </footer>
 
 <script>
+
+const API_URL =
+"https://sinhala-sub-ai-engine.ii9967005.workers.dev/";
+
 let subtitles = [];
 
+function message(text) {
+    const status = document.getElementById("status");
+    status.style.display = "block";
+    status.textContent = text;
+}
+
 function loadFile() {
+
     const file = document.getElementById("file").files[0];
 
     if (!file) {
@@ -167,57 +186,60 @@ function loadFile() {
     }
 
     if (file.size > 5 * 1024 * 1024) {
-        alert("Please select a file smaller than 5MB.");
+        alert("File must be smaller than 5MB.");
         return;
     }
 
     const reader = new FileReader();
 
     reader.onload = function(e) {
+
         const content = e.target.result.replace(/^\uFEFF/, "");
 
-        subtitles = content.trim().split(/\r?\n\r?\n/).map(block => {
+        const blocks = content.trim().split(/\r?\n\s*\r?\n/);
+
+        subtitles = blocks.map(block => {
+
             const lines = block.split(/\r?\n/);
 
-            if (lines.length < 3 || !lines[1].includes("-->")) {
-                return null;
-            }
+            const timeIndex = lines.findIndex(line =>
+                line.includes("-->")
+            );
+
+            if (timeIndex < 0) return null;
 
             return {
                 number: lines[0],
-                time: lines[1],
-                text: lines.slice(2).join("\n")
+                time: lines[timeIndex],
+                text: lines.slice(timeIndex + 1).join("\n")
             };
+
         }).filter(Boolean);
 
         if (!subtitles.length) {
-            alert("Invalid SRT file. Please check the file.");
+            alert("Invalid SRT file!");
             return;
         }
 
         showSubtitles();
-    };
 
-    reader.onerror = function() {
-        alert("Could not read this file.");
+        document.getElementById("translate").style.display = "block";
+
+        message(subtitles.length + " subtitles loaded successfully.");
+
     };
 
     reader.readAsText(file);
 }
 
 function showSubtitles() {
+
     const result = document.getElementById("result");
 
-    result.innerHTML = `
-        <h3>📝 Subtitle Editor</h3>
-        <p style="color:#aaa">${subtitles.length} subtitles loaded.</p>
-        <p style="color:#ff6875">
-        Translation service will be connected in the next step.
-        You can edit subtitle text below.
-        </p>
-    `;
+    result.innerHTML = "<h3>📝 Subtitle Editor</h3>";
 
-    subtitles.forEach((sub, index) => {
+    subtitles.forEach((sub,index) => {
+
         const div = document.createElement("div");
         div.className = "subtitle";
 
@@ -234,32 +256,164 @@ function showSubtitles() {
 
         div.appendChild(small);
         div.appendChild(textarea);
+
         result.appendChild(div);
+
     });
 
     document.getElementById("download").style.display = "block";
 }
 
+async function translateSubs() {
+
+    if (!subtitles.length) return;
+
+    const button = document.getElementById("translate");
+
+    button.disabled = true;
+
+    const language = document.getElementById("language").value;
+    const style = document.getElementById("style").value;
+
+    try {
+
+        const chunks = [];
+        let current = [];
+        let size = 0;
+
+        subtitles.forEach((sub,index) => {
+
+            const block =
+                `${sub.number}\n${sub.time}\n${sub.text}`;
+
+            if (current.length >= 8 || size + block.length > 9000) {
+                chunks.push(current);
+                current = [];
+                size = 0;
+            }
+
+            current.push({ ...sub, index });
+            size += block.length;
+
+        });
+
+        if (current.length) chunks.push(current);
+
+        for (let i = 0; i < chunks.length; i++) {
+
+            message(
+                `🤖 Translating ${i+1} / ${chunks.length}...`
+            );
+
+            const srt = chunks[i].map(sub =>
+                `${sub.number}\n${sub.time}\n${sub.text}`
+            ).join("\n\n");
+
+            const response = await fetch(API_URL, {
+
+                method:"POST",
+
+                headers:{
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify({
+                    text:
+                    `Source language: ${language}.
+Translation style: ${style}.
+Translate into natural Sri Lankan Sinhala.
+Preserve all subtitle numbers and timestamps exactly.
+Return only the translated SRT.\n\n${srt}`
+                })
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || "Translation failed");
+            }
+
+            const translated = data.translation;
+
+            if (!translated) {
+                throw new Error("Empty AI response");
+            }
+
+            const blocks = translated
+                .replace(/```srt/gi,"")
+                .replace(/```/g,"")
+                .trim()
+                .split(/\r?\n\s*\r?\n/);
+
+            if (blocks.length !== chunks[i].length) {
+                throw new Error(
+                    "AI returned an unexpected subtitle format. Please retry."
+                );
+            }
+
+            blocks.forEach((block,j) => {
+
+                const lines = block.split(/\r?\n/);
+
+                const timeIndex = lines.findIndex(line =>
+                    line.includes("-->")
+                );
+
+                if (timeIndex < 0) {
+                    throw new Error("Invalid translated SRT format.");
+                }
+
+                const original = chunks[i][j];
+
+                subtitles[original.index].text =
+                    lines.slice(timeIndex + 1).join("\n");
+
+            });
+
+            showSubtitles();
+
+        }
+
+        message("✅ Sinhala translation completed!");
+
+    } catch(error) {
+
+        message("❌ Error: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
 function downloadSRT() {
+
     if (!subtitles.length) return;
 
     const content = subtitles.map(sub =>
         `${sub.number}\r\n${sub.time}\r\n${sub.text}`
     ).join("\r\n\r\n");
 
-    const blob = new Blob(["\uFEFF" + content], {
-        type: "text/plain;charset=utf-8"
+    const blob = new Blob(["\uFEFF"+content], {
+        type:"text/plain;charset=utf-8"
     });
 
     const url = URL.createObjectURL(blob);
+
     const a = document.createElement("a");
 
     a.href = url;
     a.download = "Sinhala_Subtitles.srt";
+
     a.click();
 
     URL.revokeObjectURL(url);
+
 }
+
 </script>
 
 </body>
